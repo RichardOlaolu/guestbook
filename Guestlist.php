@@ -1,45 +1,6 @@
 <?php
 
-/**
- * Check if an input name exists in the names.json file
- * Returns an array with status and message
- */
-function checkNameAndGetMessage($inputName)
-{
-    $jsonFile = __DIR__ . '/names.json';
-
-    if (!file_exists($jsonFile)) {
-        return ['status' => 'error', 'message' => 'Guest list file not found.'];
-    }
-
-    $jsonContent = file_get_contents($jsonFile);
-    $data = json_decode($jsonContent, true);
-
-    if (!isset($data['names']) || !is_array($data['names'])) {
-        return ['status' => 'error', 'message' => 'Invalid guest list format.'];
-    }
-
-    $normalizedInput = strtolower(trim($inputName));
-
-    if (empty($normalizedInput)) {
-        return ['status' => 'empty', 'message' => 'Please enter a name to check.'];
-    }
-
-    foreach ($data['names'] as $guestName) {
-        $normalizedGuest = strtolower(trim($guestName));
-        if ($normalizedGuest === $normalizedInput) {
-            return [
-                'status' => 'found',
-                'message' => ' Welcome, ' . htmlspecialchars(trim($inputName)) . '  you\'re on the list!'
-            ];
-        }
-    }
-
-    return [
-        'status' => 'not_found',
-        'message' => ' Sorry, ' . htmlspecialchars(trim($inputName)) . '  not on the list.'
-    ];
-}
+require_once __DIR__ . '/db_functions.php';
 
 $name = "";
 $nameErr = "";
@@ -51,7 +12,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $nameErr = "Name is required";
     } else {
         $inputName = $_POST["name"];
-        $result = checkNameAndGetMessage($inputName);
+        // Add the name to the database
+        $result = addGuest($inputName);
         $message = $result['message'];
         $resultStatus = $result['status'];
         $name = htmlspecialchars(trim($inputName));
@@ -164,12 +126,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
     <div class="wrap">
         <main class="card">
-            <h1>Guestbook Name Checker</h1>
-            <p>Type your name and we will tell you if you are on the list.</p>
+            <h1>Guestbook - Add Your Name</h1>
+            <p>Your name has been added to our guestbook!</p>
             <form method="POST">
                 <input name="name" type="text" placeholder="e.g. Alice Johnson" required />
                 <div class="controls" style="margin-top: 8px;">
-                    <button type="submit">Check Name</button>
+                    <button type="submit">Add Another Name</button>
+                    <a href="Searchguestlist.php" style="padding: 10px 14px; background: #28a745; color: white; text-decoration: none; border-radius: 8px; display: inline-block;">Search Guestlist</a>
                     <a href="index.html" style="padding: 10px 14px; background: #f0f4fb; color: #08306a; text-decoration: none; border-radius: 8px; display: inline-block;">Back</a>
                 </div>
             </form>
